@@ -1,0 +1,47 @@
+services:
+  flask:
+    build: ./flask
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  django:
+    build: ./django
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/', timeout=3)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  fastapi:
+    build: ./fastapi
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      flask:
+        condition: service_healthy
+      django:
+        condition: service_healthy
+      fastapi:
+        condition: service_healthy
+    ports:
+      - "18100:80"
+    restart: unless-stopped
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/health | grep -q 'flask-dashboard'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

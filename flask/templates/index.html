@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>flask.lab dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f4f6fb;
+        color: #1f2937;
+      }
+
+      main {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .hero {
+        display: grid;
+        gap: 16px;
+        padding: 24px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0f172a, #1d4ed8);
+        color: #fff;
+      }
+
+      .badge {
+        display: inline-flex;
+        width: fit-content;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        margin-top: 24px;
+      }
+
+      .panel {
+        background: #fff;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      }
+
+      .quote-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .quote {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #eef2ff;
+      }
+
+      .chart-row {
+        display: grid;
+        grid-template-columns: 120px 1fr 40px;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .bar {
+        height: 14px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <span class="badge">{{ student.lab_id }}</span>
+        <h1>Scraping Dashboard</h1>
+        <p>
+          Flask dashboard with locally scraped sample cards, author counts and
+          lab metadata.
+        </p>
+        <strong>{{ student.name }} · {{ student.team }}</strong>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <h2>Scraped Entries</h2>
+          <div class="quote-list">
+            {% for quote in quotes %}
+              <div class="quote">
+                <strong>{{ quote.title }}</strong><br>
+                <span>{{ quote.author }} · score {{ quote.value }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="panel">
+          <h2>Author Frequency</h2>
+          {% for row in chart_rows %}
+            <div class="chart-row">
+              <span>{{ row.author }}</span>
+              <div class="bar" style="width: {{ row.width }}%;"></div>
+              <strong>{{ row.count }}</strong>
+            </div>
+          {% endfor %}
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
+
